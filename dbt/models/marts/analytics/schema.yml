@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: daily_sales
+    description: "Daily aggregated sales metrics including revenue, completed order counts, and average order value."
+    columns:
+      - name: date_day
+        description: "Primary key for daily sales aggregations."
+        tests:
+          - unique
+          - not_null
+
+  - name: sales_summary
+    description: "Single-row executive KPI summary table covering total orders, gross/net revenue, discounts, and customer counts."
+
+  - name: customer_lifetime_value
+    description: "Customer LTV segmentation table tiering customers into lifetime value brackets."
+    columns:
+      - name: customer_id
+        description: "Primary key for customer LTV analysis."
+        tests:
+          - unique
+          - not_null
+      - name: ltv_tier
+        description: "Customer value segment classification."
+        tests:
+          - accepted_values:
+              values: ['High Value (1000+)', 'Medium Value (500-999)', 'Low Value (1-499)', 'No Purchase']
+
+  - name: top_products
+    description: "Ranked catalog of top-performing products by total revenue and total volume sold."
+    columns:
+      - name: product_id
+        description: "Primary key for top products."
+        tests:
+          - unique
+          - not_null
