@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Customer dimension table containing aggregated purchasing behavior, loyalty metrics, and customer details."
+    columns:
+      - name: customer_id
+        description: "Primary key for dim_customers."
+        tests:
+          - unique
+          - not_null
+      - name: total_lifetime_value
+        description: "Calculated net lifetime value spent by the customer."
+
+  - name: dim_products
+    description: "Product dimension table containing catalog details, unit profit margins, and cumulative sales performance."
+    columns:
+      - name: product_id
+        description: "Primary key for dim_products."
+        tests:
+          - unique
+          - not_null
+
+  - name: fact_orders
+    description: "Fact table for order transactions with order-level metrics and payment status."
+    columns:
+      - name: order_id
+        description: "Primary key for fact_orders."
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Foreign key referencing dim_customers."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+
+  - name: fact_payments
+    description: "Fact table for individual payment transactions."
+    columns:
+      - name: payment_id
+        description: "Primary key for fact_payments."
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Foreign key referencing fact_orders."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fact_orders')
+              field: order_id
