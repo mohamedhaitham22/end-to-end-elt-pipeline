@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Staging model for raw customer data. Standardizes text fields, emails, and data types."
+    columns:
+      - name: customer_id
+        description: "Primary key of the customer."
+        tests:
+          - unique
+          - not_null
+      - name: email
+        description: "Customer email address (lowercased and trimmed)."
+        tests:
+          - not_null
+      - name: gender
+        description: "Customer gender."
+        tests:
+          - accepted_values:
+              values: ['Male', 'Female']
+
+  - name: stg_products
+    description: "Staging model for raw product data."
+    columns:
+      - name: product_id
+        description: "Primary key of the product."
+        tests:
+          - unique
+          - not_null
+      - name: unit_price
+        description: "Unit selling price of the product."
+        tests:
+          - not_null
+
+  - name: stg_orders
+    description: "Staging model for raw order headers."
+    columns:
+      - name: order_id
+        description: "Primary key of the order."
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Foreign key referencing stg_customers."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: order_status
+        description: "Status of the order lifecycle."
+        tests:
+          - accepted_values:
+              values: ['Pending', 'Shipped', 'Delivered', 'Cancelled']
+
+  - name: stg_order_items
+    description: "Staging model for raw line items of orders."
+    columns:
+      - name: order_item_id
+        description: "Primary key of the order item."
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Foreign key referencing stg_orders."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: product_id
+        description: "Foreign key referencing stg_products."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+
+  - name: stg_payments
+    description: "Staging model for raw payment transactions."
+    columns:
+      - name: payment_id
+        description: "Primary key of the payment."
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Foreign key referencing stg_orders."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: payment_status
+        description: "Status of the payment transaction."
+        tests:
+          - accepted_values:
+              values: ['Paid', 'Pending', 'Failed', 'Refunded']

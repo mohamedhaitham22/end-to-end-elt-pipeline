@@ -1,0 +1,47 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw ingested e-commerce operational data from PostgreSQL raw schema loaded into Snowflake."
+    database: "{{ env_var('SNOWFLAKE_DATABASE', 'ECOMMERCE') }}"
+    schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'RAW') }}"
+    tables:
+      - name: customers
+        description: "Raw customer records extracted from source PostgreSQL database."
+        columns:
+          - name: CUSTOMER_ID
+            description: "Primary key for customer records."
+          - name: EMAIL
+            description: "Unique email address of the customer."
+
+      - name: products
+        description: "Raw product catalog data extracted from source PostgreSQL database."
+        columns:
+          - name: PRODUCT_ID
+            description: "Primary key for product records."
+
+      - name: orders
+        description: "Raw order transactions extracted from source PostgreSQL database."
+        columns:
+          - name: ORDER_ID
+            description: "Primary key for order records."
+          - name: CUSTOMER_ID
+            description: "Foreign key referencing customers."
+
+      - name: order_items
+        description: "Raw order item line details extracted from source PostgreSQL database."
+        columns:
+          - name: ORDER_ITEM_ID
+            description: "Primary key for order item records."
+          - name: ORDER_ID
+            description: "Foreign key referencing orders."
+          - name: PRODUCT_ID
+            description: "Foreign key referencing products."
+
+      - name: payments
+        description: "Raw payment transactions extracted from source PostgreSQL database."
+        columns:
+          - name: PAYMENT_ID
+            description: "Primary key for payment records."
+          - name: ORDER_ID
+            description: "Foreign key referencing orders."
